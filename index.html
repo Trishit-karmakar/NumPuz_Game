@@ -1,0 +1,908 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Number Puzzle Game</title>
+  <link rel="stylesheet" type="text/css" href="style.css" />
+</head>
+
+<body>
+  <div id="startScreen" class="start-screen">
+    <h1>Welcome to Number Puzzle</h1>
+    <p>Select your difficulty level</p>
+    <div class="level-buttons">
+      <button onclick="startGame(3)">Easy (3x3)</button>
+      <button onclick="startGame(4)">Medium (4x4)</button>
+      <button onclick="startGame(5)">Hard (5x5)</button>
+    </div>
+    <div style="margin-top: 16px;">
+      <button class="glow-space-btn" onclick="openChallengePanel()">Challenge Mode</button>
+    </div>
+  </div>
+
+  <!-- Menu Button -->
+  <button class="menu-btn" onclick="toggleMenu()">☰</button>
+
+  <!-- Menu Panel -->
+  <div class="menu-panel" id="menuPanel">
+    <button onclick="toggleSettingsPanel()">⚙️ Settings</button>
+    <button onclick="theme()">🌙 Theme</button>
+    <button onclick="shuffle()">🔄 Shuffle Puzzle</button>
+    <button onclick="toggleLevelPanel()">🎮 Level</button>
+    <button onclick="showAboutPage()">🏆 About Game</button>
+    <button onclick="showDeveloperInfo()">👨‍💻 Developer</button>
+    <button onclick="openFeedbackPanel()">💬 Feedback</button>
+  </div>
+
+  <div id="feedbackPanel" class="feedback-panel">
+    <h2>Send Feedback</h2>
+    <textarea id="feedbackText" rows="6" placeholder="Write your feedback here..."></textarea>
+    <br /><br />
+    <button onclick="submitFeedback()">Submit</button>
+    <button onclick="closeFeedbackPanel()" class="cancel-btn">Cancel</button>
+    <div id="feedbackMessage" class="feedback-message"></div>
+  </div>
+
+
+  <!-- Settings Panel -->
+  <div id="settingsPanel" style="display:none; width: 280px; color: white;">
+    <h3>Settings</h3>
+    <label><input type="checkbox" id="soundToggle" checked /> Enable Sound Effects</label><br /><br />
+    <label>Volume:
+      <input type="range" id="volumeSlider" min="0" max="1" step="0.01" value="1" />
+    </label><br /><br />
+    <label>Theme:
+      <select id="themeSelector">
+        <option value="dark">Dark</option>
+        <option value="light">Light</option>
+      </select>
+    </label><br /><br />
+    <label>Grid Size:
+      <select id="gridSizeSelector">
+        <option value="3">3 x 3</option>
+        <option value="4">4 x 4</option>
+        <option value="5">5 x 5</option>
+      </select>
+    </label><br /><br />
+    <label>Animation Speed:
+      <input type="range" id="animationSpeedSlider" min="0" max="2000" step="100" value="300" /> ms
+    </label><br /><br />
+    <label><input type="checkbox" id="moveCounterToggle" checked /> Show Move Counter</label><br /><br />
+    <button id="resetButton">Reset Progress</button>
+    <button id="backToGameBtn">Back to Game</button>
+  </div>
+
+  <!-- Level Panel -->
+  <div id="levelPanel" class="level-panel">
+    <button onclick="startGame(3); closeLevelPanel();">Easy (3x3)</button>
+    <button onclick="startGame(4); closeLevelPanel();">Medium (4x4)</button>
+    <button onclick="startGame(5); closeLevelPanel();">Hard (5x5)</button>
+  </div>
+
+  <!-- About Page -->
+  <div id="aboutPage" class="about-page">
+    <h2>About Number Puzzle</h2>
+    <p>
+      The Number Puzzle is a classic sliding tile game where you arrange numbers in order by sliding tiles into the
+      empty space.
+      Choose your difficulty by selecting grid sizes 3x3, 4x4, or 5x5.
+    </p>
+    <p>
+      This game is designed to challenge your problem solving and pattern recognition skills.
+    </p>
+    <p class="developer">👨‍💻 Developer: Trishit Karmakar</p>
+    <button class="close-btn" onclick="closeAboutPage()">Close</button>
+  </div>
+
+  <!-- Developer Info Modal -->
+  <div id="developerInfo">
+    <h2>Developer Info:</h2>
+    <p class="developer-description">
+      <strong>Trishit Karmakar</strong><br />
+      🎮 A passionate game developer with a love for creating engaging and challenging puzzle experiences.<br />
+      💡 Focused on clean, user-friendly designs and smooth gameplay.<br />
+      🚀 Always learning and pushing the boundaries of web technologies.<br />
+      🔗 Connect with me on:
+    </p>
+    <p class="developer-links">
+      <a href="https://github.com/trishit-624" target="_blank" class="developer-link">GitHub</a>
+      <span> | </span>
+      <a href="#" target="_blank" class="developer-link">LinkedIn</a>
+      <span> | </span>
+      <a href="mailto:trishitkarmakar624@gmail.com" class="developer-link">Email Me</a>
+    </p>
+    <button class="close-btn" id="closeDeveloperBtn">Close</button>
+  </div>
+
+
+  <!-- Background Stars -->
+  <div class="star" style="top:10%; left:20%; width:4px; height:3px; animation-duration:2.5s;"></div>
+  <div class="star" style="top:30%; left:50%; width:3px; height:4px; animation-duration:3.2s;"></div>
+  <div class="star" style="top:60%; left:80%; width:2.5px; height:4px; animation-duration:2s;"></div>
+  <div class="star" style="top:80%; left:15%; width:2.5px; height:2.5px; animation-duration:3.5s;"></div>
+  <div class="star" style="top:40%; left:75%; width:2px; height:2px; animation-duration:2.8s;"></div>
+
+  <!-- Game Title and Container -->
+
+  <div class="game-ui hidden-on-load">
+    <h1 class="game-title">Number Puzzle</h1>
+    <div id="timer" class="timer">Time Left: 0s</div>
+
+    <div class="container">
+      <div class="box-panel" id="boxPanel"></div>
+
+      <div class="btnpanel">
+        <button class="btn" id="backBtn" onclick="backToMenu()">Quit</button>
+        <button class="btn" onclick="shuffle()">Reload</button>
+      </div>
+
+      <div id="moveContainer"
+        style="display: flex; align-items: baseline; justify-content: center; gap: 24px; color: white; font-weight: 600; font-size: 1.1rem; margin-top: 12px;">
+        <button id="undoBtn" type="button" title="Undo"
+          style="background: transparent; border: none; padding: 0; cursor: pointer; line-height: 1;">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="white" xmlns="http://www.w3.org/2000/svg"
+            aria-hidden="true" focusable="false" style="vertical-align: middle;">
+            <path
+              d="M12 5V1L7 6l5 5V7c3.3137 0 6 2.6863 6 6a6 6 0 0 1-6 6c-2.7614 0-5-2.2386-5-5H5a7 7 0 0 0 7 7 7 7 0 0 0 7-7c0-3.866-3.134-7-7-7z" />
+          </svg>
+        </button>
+
+        <div id="moveCounter" style="margin:0 2px;">Moves: 0</div>
+
+        <button id="redoBtn" type="button" title="Redo"
+          style="background: transparent; border: none; padding: 0; cursor: pointer; line-height: 1;">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="white" xmlns="http://www.w3.org/2000/svg"
+            aria-hidden="true" focusable="false" style="vertical-align: middle;">
+            <path
+              d="M12 5v4l5-5-5-5v4c-3.866 0-7 3.134-7 7 0 3.866 3.134 7 7 7a7 7 0 0 0 7-7h-2c0 2.7614-2.2386 5-5 5a6 6 0 0 1-6-6c0-3.3137 2.6863-6 6-6z" />
+          </svg>
+        </button>
+      </div>
+
+      <div id="winMessage" style="display:none; font-weight: 700; margin-top: 15px; color: green;">
+        🎉 Game Over... Number Puzzle Solved!
+        <div>
+          <button id="replayBtn">Replay</button>
+          <button id="nextBtn" onclick="nextLevel()">Next</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+
+  <!-- Challenge Mode Panel -->
+  <div id="challengePanel"
+    style="display:none; position:fixed; top:50%; left:50%; transform:translate(-50%, -50%); background:rgba(20,30,60,0.95); border-radius:12px; padding:20px; z-index:2000; color:white; text-align:center;">
+    <h2>Challenge Mode ⏳</h2>
+    <p>Select your desired time limit:</p>
+    <button onclick="startChallenge(3, 60)">3x3 (60s)</button>
+    <button onclick="startChallenge(4, 120)">4x4 (120s)</button>
+    <button onclick="startChallenge(5, 180)">5x5 (180s)</button>
+  </div>
+
+
+
+
+
+  <!-- Lose Message -->
+  <div id="loseMessage" style="display:none; margin-top:15px; color:#ff4444; font-weight:700;">
+    ⏳ Time’s up! You Lose.
+    <div style="margin-top:10px;">
+      <button onclick="retryChallenge()">Retry</button>
+      <button onclick="backToMenu()">Menu</button>
+    </div>
+  </div>
+
+  <!-- Win Message -->
+  <div id="winMessage" style="display:none; font-weight: 700; margin-top: 15px; color: green;">
+    🎉 Game Over... You win!
+    <div style="margin-top: 10px;">
+      <button id="replayBtn">Replay</button>
+      <button id="nextBtn" onclick="nextLevel()">Next</button>
+    </div>
+  </div>
+
+  <script>
+
+    let boxData = [];
+    let zeroIndex = 0;
+    let moves = 0;
+    let gridSize = 3;
+    let adjacency = {};
+    let gameStarted = false;
+    let animationSpeed = 300;
+    let isChallenge = false;
+    let timeLeft = 0;
+    let totalTime = 0; // declare totalTime here
+    let timerInterval;
+    // Load sounds
+    const winSound = new Audio('sounds/win.mp3');
+    const moveSound = new Audio('sounds/move.mp3');
+    const wrongClickSound = new Audio('sounds/wrong click.mp3');
+    const backgroundMusic = new Audio('sounds/bgmusic.mp3');
+    const startSound = new Audio('sounds/startgm.mp3');
+    const challengeSound = new Audio('sounds/challenge.mp3');
+    challengeSound.loop = true;
+    challengeSound.volume = 1.0;
+
+    startSound.volume = 1.0;
+
+    backgroundMusic.loop = true;
+    backgroundMusic.volume = 0.8;
+
+    let soundEnabled = true;
+    let volume = 1.0;
+
+    // Undo/Redo history stacks
+    let moveHistory = [];
+    let redoHistory = [];
+
+    // Settings panel elements
+    const soundToggle = document.getElementById('soundToggle');
+    const volumeSlider = document.getElementById('volumeSlider');
+    const themeSelector = document.getElementById('themeSelector');
+    const gridSizeSelector = document.getElementById('gridSizeSelector');
+    const animationSpeedSlider = document.getElementById('animationSpeedSlider');
+    const moveCounterToggle = document.getElementById('moveCounterToggle');
+    const resetButton = document.getElementById('resetButton');
+    const backToGameBtn = document.getElementById('backToGameBtn');
+    const levelBtn = document.querySelector('button[onclick*="toggleLevelPanel"]');
+
+    function updateLevelBtnVisibility() {
+      if (isChallenge) {
+        if (levelBtn) levelBtn.style.display = 'none';
+      } else {
+        if (levelBtn) levelBtn.style.display = 'block';
+      }
+    }
+    updateLevelBtnVisibility();
+
+    function setVolumes() {
+      var vol = (soundEnabled === true) ? volume : 0;
+      backgroundMusic.volume = vol * 0.8;
+      challengeSound.volume = vol;
+      backgroundMusic.muted = !(soundEnabled === true);
+      challengeSound.muted = !(soundEnabled === true);
+    }
+
+    soundToggle.addEventListener('change', function (e) {
+      soundEnabled = e.target.checked;
+      setVolumes();
+      if (soundEnabled === true) {
+        if (!isChallenge) ensureBGMusic();
+      } else {
+        backgroundMusic.pause();
+        challengeSound.pause();
+      }
+    });
+
+    volumeSlider.addEventListener('input', function (e) {
+      volume = parseFloat(e.target.value);
+      setVolumes();
+    });
+
+    themeSelector.addEventListener('change', e => {
+      if (e.target.value === 'light') {
+        document.body.classList.add('light-mode');
+      } else {
+        document.body.classList.remove('light-mode');
+      }
+    });
+
+    gridSizeSelector.addEventListener('change', e => {
+      gridSize = parseInt(e.target.value);
+      startGame(gridSize);
+    });
+
+    animationSpeedSlider.addEventListener('input', e => {
+      animationSpeed = parseInt(e.target.value, 10);
+      updateAnimationSpeed();
+    });
+
+    moveCounterToggle.addEventListener('change', e => {
+      document.getElementById('moveCounter').style.display = e.target.checked ? 'block' : 'none';
+    });
+
+    resetButton.addEventListener('click', () => {
+      startGame(gridSize);
+    });
+
+    backToGameBtn.addEventListener('click', () => {
+      document.getElementById('settingsPanel').style.display = 'none';
+    });
+
+    function updateAnimationSpeed() {
+      const speedSec = animationSpeed / 1000 + 's';
+      const panel = document.getElementById('boxPanel');
+      panel.style.setProperty('--anim-speed', speedSec);
+    }
+    updateAnimationSpeed();
+
+    function adjacencyList(size) {
+      let adj = {};
+      for (let i = 0; i < size * size; i++) adj[i] = [];
+      for (let r1 = 0; r1 < size; r1++) {
+        for (let c1 = 0; c1 < size; c1++) {
+          const idx1 = r1 * size + c1;
+          for (let r2 = 0; r2 < size; r2++) {
+            for (let c2 = 0; c2 < size; c2++) {
+              const idx2 = r2 * size + c2;
+              if (Math.abs(r1 - r2) + Math.abs(c1 - c2) === 1) adj[idx1].push(idx2);
+            }
+          }
+        }
+      }
+      return adj;
+    }
+
+    function setupBoxData(size) {
+      const totalBoxes = size * size;
+      let data = [];
+      for (let i = 1; i < totalBoxes; i++) {
+        data.push({ number: i, color: colorPicker(i) });
+      }
+      data.push({ number: 0 });
+      return data;
+    }
+
+    function colorPicker(num) {
+      const colors = [
+        'red', 'green', 'blue', 'gray', 'purple', 'yellow', 'orange', 'pink',
+        'cyan', 'brown', 'magenta', 'lime', 'teal', 'navy', 'maroon', 'olive',
+        'aqua', 'silver', 'gold', 'salmon', 'plum', 'khaki', 'coral', 'orchid', 'tan'
+      ];
+      return colors[(num - 1) % colors.length];
+    }
+
+    function renderPuzzle() {
+      const panel = document.getElementById('boxPanel');
+      panel.innerHTML = '';
+      panel.style.gridTemplateColumns = `repeat(${gridSize}, ${gridSize > 3 ? 48 : 72}px)`;
+      panel.style.gridTemplateRows = `repeat(${gridSize}, ${gridSize > 3 ? 48 : 72}px)`;
+      boxData.forEach((item, i) => {
+        const box = document.createElement('div');
+        box.className = 'box ' + (item.color ? item.color : '');
+        box.textContent = item.number === 0 ? '' : item.number;
+        box.style.fontSize = gridSize > 3 ? '1rem' : '2rem';
+        box.style.height = gridSize > 3 ? '48px' : '72px';
+        box.style.width = gridSize > 3 ? '48px' : '72px';
+        box.onclick = () => {
+          if (!gameStarted) return;
+          if (item.number === 0) return;
+          if (adjacency[zeroIndex].includes(i)) {
+            swap(i);
+          } else {
+            playSound(wrongClickSound);
+            moves++;
+            document.getElementById('moveCounter').textContent = 'Moves: ' + moves;
+          }
+        };
+        if (item.number === 0) zeroIndex = i;
+        panel.appendChild(box);
+      });
+      document.getElementById('winMessage').style.display = 'none';
+    }
+
+    function playSound(audio) {
+      if (soundEnabled && volume > 0) {
+        audio.currentTime = 0;
+        audio.volume = volume;
+        audio.play().catch(() => { });
+      }
+    }
+    function swap(i) {
+      moveHistory.push(boxData.map(box => ({ ...box })));
+      redoHistory = [];
+
+      [boxData[i], boxData[zeroIndex]] = [boxData[zeroIndex], boxData[i]];
+      zeroIndex = i;
+      moves++;
+      playSound(moveSound);
+      document.getElementById('moveCounter').textContent = 'Moves: ' + moves;
+      renderPuzzle();
+
+      if (checkWin()) {
+        playSound(winSound);
+        setTimeout(() => {
+          document.getElementById('winMessage').style.display = 'block';
+        }, 100);
+        if (isChallenge) {
+          clearInterval(timerInterval);
+          let timeTaken = totalTime - timeLeft;
+          showWinMessage(timeTaken, moves);
+          challengeSound.pause();
+          return;
+        }
+      }
+      if (isChallenge) {
+        if (checkWin()) {
+          clearInterval(timerInterval);
+          let timeTaken = totalTime - timeLeft;
+          showWinMessage(timeTaken, moves);
+          challengeSound.pause();
+          return;
+        }
+      }
+    }
+
+
+    function undoMove() {
+      if (moveHistory.length > 0) {
+        redoHistory.push(boxData.map(box => ({ ...box })));
+        boxData = moveHistory.pop();
+        zeroIndex = boxData.findIndex(box => box.number === 0);
+        moves = Math.max(0, moves - 1);
+        document.getElementById('moveCounter').textContent = 'Moves: ' + moves;
+        renderPuzzle();
+      }
+    }
+
+
+    function redoMove() {
+      if (redoHistory.length > 0) {
+        moveHistory.push(boxData.map(box => ({ ...box })));
+        boxData = redoHistory.pop();
+        zeroIndex = boxData.findIndex(box => box.number === 0);
+        moves++;
+        document.getElementById('moveCounter').textContent = 'Moves: ' + moves;
+        renderPuzzle();
+      }
+    }
+
+
+    function renderPuzzle(animate) {
+      const panel = document.getElementById('boxPanel');
+      panel.innerHTML = '';
+      panel.style.gridTemplateColumns = `repeat(${gridSize}, ${gridSize > 3 ? 48 : 72}px)`;
+      panel.style.gridTemplateRows = `repeat(${gridSize}, ${gridSize > 3 ? 48 : 72}px)`;
+      boxData.forEach((item, i) => {
+        const box = document.createElement('div');
+        box.className = 'box ' + (item.color ? item.color : '');
+        box.textContent = item.number === 0 ? '' : item.number;
+        box.style.fontSize = gridSize > 3 ? '1rem' : '2rem';
+        box.style.height = gridSize > 3 ? '48px' : '72px';
+        box.style.width = gridSize > 3 ? '48px' : '72px';
+        if (animate) {
+          box.classList.add('animated-shuffle');
+          box.addEventListener('animationend', function handler() {
+            box.classList.remove('animated-shuffle');
+            box.removeEventListener('animationend', handler);
+          });
+        }
+        box.onclick = () => {
+          if (!gameStarted) return;
+          if (item.number === 0) return;
+          if (adjacency[zeroIndex].includes(i)) {
+            swap(i);
+          } else {
+            playSound(wrongClickSound);
+            moves++;
+            document.getElementById('moveCounter').textContent = 'Moves: ' + moves;
+          }
+        };
+        if (item.number === 0) zeroIndex = i;
+        panel.appendChild(box);
+      });
+      document.getElementById('winMessage').style.display = 'none';
+    }
+
+    function shuffle() {
+      var boxes = document.querySelectorAll('.box');
+      var panel = document.getElementById('boxPanel');
+
+      boxes.forEach(box => {
+        box.classList.remove('fade-in');
+        box.classList.add('fade-out');
+      });
+
+      setTimeout(() => {
+        for (let n = 0; n < 100 * gridSize; n++) {
+          let options = adjacency[zeroIndex];
+          let next = options[Math.floor(Math.random() * options.length)];
+          let temp = boxData[zeroIndex];
+          boxData[zeroIndex] = boxData[next];
+          boxData[next] = temp;
+          zeroIndex = next;
+        }
+
+        if (checkWin()) {
+          shuffle();
+          return;
+        }
+
+        renderPuzzle();
+
+        var newBoxes = document.querySelectorAll('.box');
+        newBoxes.forEach(box => {
+          box.classList.remove('fade-out');
+          box.classList.add('fade-in');
+
+          box.addEventListener('animationend', function handler() {
+            box.classList.remove('fade-in');
+            box.removeEventListener('animationend', handler);
+          });
+        });
+
+      }, 500);
+    }
+
+
+    function checkWin() {
+      for (let i = 0; i < boxData.length - 1; i++) {
+        if (!boxData[i] || boxData[i].number !== i + 1) return false;
+      }
+      if (!boxData[boxData.length - 1]) return false;
+      return boxData[boxData.length - 1].number === 0;
+    }
+    function startGame(size) {
+      const gameUI = document.querySelector('.game-ui');
+      if (gameUI) {
+        document.getElementById('startScreen').style.display = 'none';
+        gameUI.classList.remove('hidden-on-load');
+        gameUI.classList.add('show');
+      }
+
+      gridSize = size;
+      moves = 0;
+      boxData = setupBoxData(gridSize);
+      adjacency = adjacencyList(gridSize);
+      zeroIndex = boxData.length - 1;
+      renderPuzzle();
+
+      document.getElementById('moveCounter').textContent = 'Moves: 0';
+      document.getElementById('backBtn').style.display = 'inline-block';
+      gameStarted = true;
+      closeLevelPanel();
+      shuffle();
+
+      if (soundEnabled && volume > 0 && backgroundMusic.paused) {
+        backgroundMusic.play().catch(() => { });
+      }
+    }
+
+    function beginGame() {
+      startSound.play().catch(() => { });
+      shuffle();
+      document.getElementById('startBtn').disabled = true;
+      moves = 0;
+      gameStarted = true;
+      document.getElementById('moveCounter').textContent = 'Moves: 0';
+      renderPuzzle();
+    }
+
+    function toggleMenu() {
+      const panel = document.getElementById('menuPanel');
+      panel.style.display = panel.style.display === 'flex' ? 'none' : 'flex';
+      closeLevelPanel();
+    }
+
+    function toggleSettingsPanel() {
+      const panel = document.getElementById('settingsPanel');
+      if (panel.style.display === 'block') {
+        panel.style.display = 'none';
+      } else {
+        panel.style.display = 'block';
+        document.getElementById('menuPanel').style.display = 'none';
+        closeLevelPanel();
+      }
+    }
+
+    function closeSettingsPanel() {
+      document.getElementById('settingsPanel').style.display = 'none';
+    }
+
+    function theme() {
+      document.body.classList.toggle('light-mode');
+    }
+
+    function toggleLevelPanel() {
+      const panel = document.getElementById('levelPanel');
+      panel.style.display = panel.style.display === 'flex' ? 'none' : 'flex';
+      document.getElementById('menuPanel').style.display = 'none';
+    }
+
+    function closeLevelPanel() {
+      document.getElementById('levelPanel').style.display = 'none';
+    }
+
+    function showAboutPage() {
+      document.getElementById('aboutPage').style.display = 'block';
+      document.getElementById('menuPanel').style.display = 'none';
+      closeLevelPanel();
+      document.getElementById('startScreen').style.display = 'none';
+    }
+
+    function closeAboutPage() {
+      document.getElementById('aboutPage').style.display = 'none';
+
+
+    }
+
+    function showDeveloperInfo() {
+      document.getElementById('developerInfo').style.display = 'block';
+      document.getElementById('menuPanel').style.display = 'none';
+      closeLevelPanel();
+      document.getElementById('startScreen').style.display = 'none';
+    }
+
+    function closeDeveloperInfo() {
+      document.getElementById('developerInfo').style.display = 'none';
+      document.getElementById('startScreen').style.display = 'flex';
+    }
+    +
+      document.getElementById('closeDeveloperBtn').addEventListener('click', closeDeveloperInfo);
+    document.getElementById('backToGameBtn').addEventListener('click', closeSettingsPanel);
+    document.getElementById('resetButton').addEventListener('click', () => {
+      startGame(gridSize);
+    });
+
+    document.addEventListener('click', function (event) {
+      const menuBtn = document.querySelector('.menu-btn');
+      const menuPanel = document.getElementById('menuPanel');
+      if (menuPanel.style.display === 'flex' && !menuPanel.contains(event.target) && !menuBtn.contains(event.target)) {
+        menuPanel.style.display = 'none';
+      }
+    });
+
+    document.getElementById('undoBtn').addEventListener('click', undoMove);
+    document.getElementById('redoBtn').addEventListener('click', redoMove);
+
+    window.addEventListener('load', function () {
+      if (soundEnabled === true && volume > 0) {
+        backgroundMusic.play().catch(() => { });
+      }
+    });
+
+    function ensureBGMusic() {
+      if (soundEnabled === true && backgroundMusic.paused === false && volume > 0) {
+        return;
+      }
+      if (soundEnabled === true && volume > 0) {
+        backgroundMusic.play().catch(() => { });
+      }
+      document.removeEventListener('click', ensureBGMusic);
+      document.removeEventListener('keydown', ensureBGMusic);
+    }
+    document.addEventListener('click', ensureBGMusic);
+    document.addEventListener('keydown', ensureBGMusic);
+
+    function openChallengePanel() {
+      const challengePanel = document.getElementById('challengePanel');
+      if (challengePanel) {
+        challengePanel.style.display = 'block';
+        challengePanel.style.zIndex = '2000';
+      }
+
+      const startScreen = document.getElementById('startScreen');
+      if (startScreen) {
+        startScreen.style.display = 'none';
+      }
+
+      const gameUI = document.querySelector('.game-ui');
+      if (gameUI) {
+        gameUI.classList.add('hidden');
+        gameUI.classList.remove('show');
+      }
+
+      backgroundMusic.pause();
+      challengeSound.volume = volume;
+      challengeSound.loop = true;
+      challengeSound.play().catch(() => { });
+    }
+
+    function closeChallengePanel() {
+      const challengePanel = document.getElementById('challengePanel');
+      if (challengePanel) {
+        challengePanel.style.display = 'none';
+      }
+
+      const startScreen = document.getElementById('startScreen');
+      if (startScreen) {
+        startScreen.style.display = 'flex';
+      }
+
+      const gameUI = document.querySelector('.game-ui');
+      if (gameUI) {
+        gameUI.classList.remove('hidden');
+        gameUI.classList.add('show');
+      }
+
+      challengeSound.pause();
+      challengeSound.currentTime = 0;
+      if (backgroundMusic.paused) {
+        backgroundMusic.play().catch(() => { });
+      }
+    }
+
+
+    function startChallenge(size, duration) {
+      isChallenge = true;
+      updateLevelBtnVisibility();
+
+      gridSize = size;
+      timeLeft = duration;
+      totalTime = duration;  // Correct assignment here
+      moves = 0;
+      boxData = setupBoxData(gridSize);
+      adjacency = adjacencyList(gridSize);
+      zeroIndex = boxData.length - 1;
+      shuffle();
+      renderPuzzle();
+      document.getElementById('challengePanel').style.display = 'none';
+
+      const gameUI = document.querySelector('.game-ui');
+      gameUI.classList.remove('hidden');
+      gameUI.classList.add('show');
+      document.getElementById('backBtn').style.display = 'inline-block';
+      const timer = document.getElementById('timer');
+      timer.style.display = 'block';
+      timer.textContent = `Time Left: ${timeLeft}s`;
+
+      gameStarted = true;
+
+      startTimer();
+      backgroundMusic.pause();
+      if (challengeSound.paused) {
+        challengeSound.loop = true;
+        challengeSound.volume = volume;
+        challengeSound.play().catch(() => { });
+      }
+    }
+
+
+    function startTimer() {
+      if (timerInterval) clearInterval(timerInterval);
+      timerInterval = setInterval(() => {
+        if (timeLeft <= 0) {
+          clearInterval(timerInterval);
+          gameStarted = false;
+          document.getElementById('timer').style.display = 'none';
+          document.getElementById('loseMessage').style.display = 'block';
+          return;
+        }
+        const timer = document.getElementById('timer');
+        if (timer) timer.textContent = `Time Left: ${timeLeft--}s`;
+      }, 1000);
+    }
+
+
+
+    function beginGame() {
+      document.getElementById('winMessage').style.display = 'none';
+      document.getElementById('loseMessage').style.display = 'none';
+      shuffle();
+      document.getElementById('startBtn').disabled = true;
+      moves = 0;
+      gameStarted = true;
+      document.getElementById('moveCounter').textContent = 'Moves: 0';
+      renderPuzzle();
+      if (isChallenge) {
+        startTimer();
+        document.getElementById('timer').style.display = 'block';
+        document.getElementById('loseMessage').style.display = 'none';
+        document.getElementById('winMessage').style.display = 'none';
+      }
+    }
+
+    function retryChallenge() {
+      clearInterval(timerInterval);
+      moves = 0;
+      timeTaken = 0;
+      timeLeft = total;
+      startChallenge(gridSize, total);
+      beginGame();
+      document.getElementById('winMessage').style.display = 'none';
+      document.getElementById('loseMessage').style.display = 'none';
+    }
+
+
+    function backToMenu() {
+      clearInterval(timerInterval);
+      gameStarted = false;
+      document.getElementById('startScreen').style.display = 'flex';
+      document.getElementById('timer').style.display = 'none';
+      document.getElementById('loseMessage').style.display = 'none';
+      document.getElementById('winMessage').style.display = 'none';
+      document.getElementById('boxPanel').innerHTML = '';
+      document.getElementById('moveCounter').textContent = 'Moves: 0';
+      document.getElementById('backBtn').style.display = 'none';
+      isChallenge = false;
+      updateLevelBtnVisibility();
+      challengeSound.pause();
+      challengeSound.currentTime = 0;
+      if (soundEnabled && volume > 0) {
+        backgroundMusic.play().catch(() => { });
+      }
+    }
+
+
+    if (checkWin()) {
+      clearInterval(timerInterval);
+      let timeTaken = totalTime - timeLeft;
+      showWinMessage(timeTaken, moves);
+    }
+
+
+    function showWinMessage(timeTaken, moves) {
+      const msg = document.getElementById('winMessage');
+      msg.innerHTML = `
+        <span class="emoji">🎉</span>
+        <strong>Game Over! You won!</strong>
+        <div class="game-stats" style="margin: 13px 0 6px;">
+          ⏳ Time: <b>${timeTaken}s</b><br>
+          🔢 Moves: <b>${moves}</b>
+        </div>
+        <div class="message-buttons" style="margin-top: 14px; display: flex; justify-content: center; gap: 18px;">
+          <button onclick="retryChallenge()">Replay</button>
+          <button onclick="nextLevel()">Next</button>
+        </div>
+      `;
+      msg.style.display = 'block';
+    }
+
+
+
+    function nextLevel() {
+      if (isChallenge) {
+        winSound.pause();
+        winSound.currentTime = 0;
+        let nextSize = gridSize + 1;
+        if (nextSize > 5) nextSize = 3;
+        let nextTime = nextSize === 3 ? 60 : nextSize === 4 ? 120 : 180;
+        clearInterval(timerInterval);
+        moves = 0;
+        timeLeft = nextTime;
+        totalTime = nextTime;  // Correct assignment here
+
+        startChallenge(nextSize, nextTime);
+        beginGame();
+
+        document.getElementById('winMessage').style.display = 'none';
+      } else {
+        let nextSize = gridSize + 1;
+        if (nextSize > 5) nextSize = 3;
+        startGame(nextSize);
+        document.getElementById('winMessage').style.display = 'none';
+      }
+    }
+
+
+
+    function openFeedbackPanel() {
+      document.getElementById('feedbackPanel').style.display = 'block';
+      document.getElementById('menuPanel').style.display = 'none';
+      clearFeedbackMessage();
+    }
+
+    function closeFeedbackPanel() {
+      document.getElementById('feedbackPanel').style.display = 'none';
+    }
+
+    function clearFeedbackMessage() {
+      document.getElementById('feedbackMessage').textContent = '';
+    }
+
+    function submitFeedback() {
+      const feedback = document.getElementById('feedbackText').value.trim();
+      if (feedback.length === 0) {
+        showFeedbackMessage('Please enter your feedback before submitting.', true);
+        return;
+      }
+      console.log('User Feedback:', feedback);
+      showFeedbackMessage('Thank you for your feedback!', false);
+      document.getElementById('feedbackText').value = '';
+    }
+    function showFeedbackMessage(msg, isError) {
+      const messageDiv = document.getElementById('feedbackMessage');
+      messageDiv.textContent = msg;
+      messageDiv.style.color = isError ? 'red' : 'lightgreen';
+    }
+
+  </script>
+
+</body>
+
+</html>
